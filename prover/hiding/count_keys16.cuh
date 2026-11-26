@@ -64,6 +64,41 @@ __global__ void k_count_keys16(const uint4 *keys, size_t nvb, int bpi, u32 *outA
     __syncthreads();
   }
 }
+// GB10/sm_12x port: counts keys of a table of 2^k rows, 14 <= k <= 16, into outAll[key] (one
+// identity), in 2^(k - 14) passes of 16384 shared bins (65536 B), as k_count_keys16 does for k 16.
+// Used by ForestTable::counts() where h_idk<1> would need 4 << k > 65536 bytes of shared memory
+// (k 15), which sm_12x does not have. Keys are masked to k bits, as h_idk masks them. The result
+// is the same histogram that h_idk<1> computes.
+__global__ void k_count_keys_passes(const uint4 *keys, size_t nvb, int bpi, int k, u32 *out) {
+  extern __shared__ u32 bins[];
+  const u32 mask = (1u << k) - 1u, passes = 1u << (k - 14);
+  const int w = blockIdx.x % bpi;
+  for (u32 pass = 0; pass < passes; pass++) {
+    for (int i = threadIdx.x; i < 16384; i += blockDim.x) bins[i] = 0;
+    __syncthreads();
+    for (size_t i = w * (size_t)blockDim.x + threadIdx.x; i < nvb; i += (size_t)bpi * blockDim.x) {
+      uint4 v = keys[i];
+      u32 x[4] = {v.x, v.y, v.z, v.w};
+#pragma unroll
+      for (int a = 0; a < 8; a++) {
+        const u32 key = (x[a >> 1] >> (16 * (a & 1))) & mask;
+        if (key >> 14 == pass) atomicAdd(&bins[key & 16383u], 1u);
+      }
+    }
+    __syncthreads();
+    for (int c = threadIdx.x; c < 16384; c += blockDim.x) atomicAdd(&out[pass * 16384u + c], bins[c]);
+    __syncthreads();
+  }
+}
+static inline void count_keys_passes(const uint4 *keys, size_t nvb, int bpi, int k, u32 *out, cudaStream_t stream) {
+  static const bool once = [] {
+    CK_ATTRIBUTE(k_count_keys_passes, cudaFuncAttributeMaxDynamicSharedMemorySize, 65536);
+    return true;
+  }();
+  (void)once;
+  k_count_keys_passes<<<bpi, 512, 65536, stream>>>(keys, nvb, bpi, k, out);
+  CK(cudaGetLastError());
+}
 // Launches k_count_keys16(); exits if the launch is rejected. `out`: the kernel's outAll; zero it
 // first. The 65536-byte limit (exp/sm120: was 131072) is set at the first call only, for the device then current.
 static inline void count_keys16(const uint4 *keys, size_t nvb, int bpi, int identities, u32 *out, cudaStream_t stream) {

@@ -498,6 +498,8 @@ struct ForestTable {
       count_keys16(kk, words, g_sms, 1, to, g_st);
     else if (k <= 10)
       h_idk<8><<<g_sms * 2, 512, (size_t)32 << k, g_st>>>(kk, words, g_sms * 2, k, to);
+    else if (((size_t)4 << k) > 65536) // GB10 port: k 15 exceeds sm_12x shared memory; same histogram in passes
+      count_keys_passes(kk, words, g_sms * 2, k, to, g_st);
     else
       h_idk<1><<<g_sms * 2, 512, (size_t)4 << k, g_st>>>(kk, words, g_sms * 2, k, to);
     CK(cudaGetLastError());
