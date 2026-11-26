@@ -478,7 +478,7 @@ struct ForestTable {
     PA(et.Gcb, (((nlo << (kT - 5)) >> 14) + 2) * 1024, 2);
     PA(et.X, 32ull << lmid, 2);
     et.solo = solo;
-    CK_ATTRIBUTE(h_idk<1>, cudaFuncAttributeMaxDynamicSharedMemorySize, 131072);
+    CK_ATTRIBUTE(h_idk<1>, cudaFuncAttributeMaxDynamicSharedMemorySize, 65536); // exp/sm120: was 131072 (> sm_120's 101,376 B); covers 4 << k for k <= 14; a k = 15 table now fails at its launch (CK)
   }
   // prove() needs this many elements of T at `room`, 256-byte aligned. Level l starts at element
   // nlo (2^l - 1). Nothing there is needed between two calls.

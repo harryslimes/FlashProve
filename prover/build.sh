@@ -614,7 +614,11 @@ tools() {
   file_of device-compiler "$middle/cicc" || return 1
   file_of device-assembler "$(PATH=$looks command -v ptxas)"
 }
-nvcc_base=(nvcc -O3 -std=c++17 -arch=sm_90a --extended-lambda --default-stream per-thread -I. -Xcompiler -fno-ipa-modref -DCCCL_DISABLE_NVTX -DDIGEST_WORDS=$dw)
+# Port: GPU_ARCH picks the GPU target (default: the H100's sm_90a; a GB10 is sm_121, an RTX 5090
+# sm_120). Off x86-64 the SHA-NI flags are left out, and sha256.h uses its portable code.
+case ${GPU_ARCH:=sm_90a} in sm_[0-9]*) ;; *) echo "build.sh: GPU_ARCH must look like sm_90a" >&2; exit 2 ;; esac
+if [ "$(uname -m)" = x86_64 ]; then host_sha=(-msha -msse4.1 -mssse3); else host_sha=(); fi
+nvcc_base=(nvcc -O3 -std=c++17 -arch=$GPU_ARCH --extended-lambda --default-stream per-thread -I. -Xcompiler -fno-ipa-modref -DCCCL_DISABLE_NVTX -DDIGEST_WORDS=$dw)
 # -fno-ipa-modref, for the host compiler here and in the g++ lines below, works around a bug in g++
 # 13.3.0, which can silently delete the stores that fill an object passed by reference
 # (verifier/tests/compiler_pass_control.sh reproduces it). cuBLASLt is for
@@ -626,11 +630,12 @@ nvcc_base=(nvcc -O3 -std=c++17 -arch=sm_90a --extended-lambda --default-stream p
 # nvtx3/nvtxDetail/nvtxInit.h). No program here uses NVTX. tests/serving_build_words.txt has that
 # name, so a production program that contains it is not installed.
 nvcc_base+=(-lcublasLt "${field_flags[@]}")
+if [[ ${GPU_IN_USE_MIB:-} =~ ^[1-9][0-9]{0,6}$ ]]; then nvcc_base+=("-DGPU_IN_USE_MIB=$GPU_IN_USE_MIB"); fi # Port: see common/common.h
 # EIDB and ETAU, if the environment sets them.
 form=()
 if [ -n "${EIDB:-}" ]; then form+=("-DEIDB=$EIDB"); fi
 if [ -n "${ETAU:-}" ]; then form+=("-DETAU=$ETAU"); fi
-sha=(-Xcompiler "-msha,-msse4.1,-mssse3")
+if [ ${#host_sha[@]} -gt 0 ]; then sha=(-Xcompiler "-msha,-msse4.1,-mssse3"); else sha=(); fi
 # keeper_unit <directory> [<flags>]: compiles the table holder (`keeper` in identifiers), the one
 # translation unit of cp_prove that reads the weight table's internals
 # (prover/hash_commitment/hf_keeper_unit.h), into <directory>/hf_keeper.o, hf_keeper_2.o and
@@ -875,7 +880,7 @@ case "${1:-}" in
     "${nvcc_base[@]}" -o "$work/compiler_sample" compiler_sample.cu
     ;;
   make_model)
-    g++ -O2 -fno-ipa-modref -std=c++17 -DDIGEST_WORDS=$dw -msha -msse4.1 -mssse3 -pthread -I. "${field_flags[@]}" -o "$work/make_model" \
+    g++ -O2 -fno-ipa-modref -std=c++17 -DDIGEST_WORDS=$dw "${host_sha[@]}" -pthread -I. "${field_flags[@]}" -o "$work/make_model" \
       tests/weights_blocks/make_model.cpp
     ;;
   # From here to hc_host_test the targets build into $OUT/hc/test_build, except the two serving
@@ -966,7 +971,7 @@ case "${1:-}" in
     if [ ! -f "$from" ]; then from=hash_commitment/$2.cu to=hc/test_build/$2_host; fi
     programs=$to
     mkdir -p "$OUT/hc/test_build/tests"
-    g++ -O2 -fno-ipa-modref -std=c++17 -DDIGEST_WORDS=$dw -Wall -Wextra -pthread -msha -msse4.1 -mssse3 -I. "${field_flags[@]}" -o "$work/${to##*/}" -x c++ "$from"
+    g++ -O2 -fno-ipa-modref -std=c++17 -DDIGEST_WORDS=$dw -Wall -Wextra -pthread "${host_sha[@]}" -I. "${field_flags[@]}" -o "$work/${to##*/}" -x c++ "$from"
     ;;
   all)
     programs=

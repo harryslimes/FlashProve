@@ -80,7 +80,7 @@ static bool forest_small_tails = false;
 // value; one benchmark, prover/tests/forest_lookup_bench.cu, flips it to compare the two (no test
 // that SUITE.md lists runs it).
 #ifndef FOREST_FUSED
-#define FOREST_FUSED 1
+#define FOREST_FUSED 0 // exp/sm120: was 1; the fused kernels (forest_fused*.cuh) are tiled for sm_90, e.g. k_stored asks for 219,136 B of shared memory
 #endif
 static bool forest_fused = FOREST_FUSED != 0;
 // Whether the key side leaves out the padding declared to Forest::counts(). A test can set it to
