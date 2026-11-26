@@ -1,0 +1,10 @@
+cp_commit: phase weights: 20.0 s
+cp_commit: phase check: 1097.2 s
+cp_commit: phase anchor-table: 251.6 s
+cp_commit: phase key-file: 115.6 s
+cp_commit: phase anchor-judge: 0.7 s
+cp_commit: phase anchor-files: 0.1 s
+cp_commit: phase leaf-0-table: 246.8 s
+cp_commit: phase leaf-0-entry: 21.4 s
+cp_commit: phase leaf-0-judge: 0.6 s
+cp_commit: phase leaf-0-files: 0.1 s

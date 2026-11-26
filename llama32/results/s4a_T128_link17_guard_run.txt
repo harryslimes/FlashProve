@@ -1,0 +1,10 @@
+commit: Thu Nov 26 06:02:51 PM GMT 2026
+1837.18 s elapsed, 45839036 kB max RSS
+id ccc5f3a69deb3fb6646c900f03183b178fda9cc28c44a5e614ec83ab78f7abe1
+prove: Thu Nov 26 06:33:28 PM GMT 2026
+cp_prove failed: 1
+# the test on the weight table runs in this process, on 1 keeper (set up in 0.3 s)
+start-up: the weight table's keepers set up
+p258 closed: the program reads its secrets now. From here on it prints only the fixed lines listed in prover/docs/closed_front.md; prover/docs/ends-in-short.md explains the name in the last line
+p258 the parameter file and the sub-proofs' shapes meet the conditions for hiding
+p258 end 1 guard

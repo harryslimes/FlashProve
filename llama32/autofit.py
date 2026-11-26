@@ -58,10 +58,11 @@ def main():
         seen += 1
         last = run(spec)
         print(last, flush=True)
-        name = last[4:] if last.startswith("NO: ") else None
-        if not name:
+        import re
+        mm = re.search(r"NO: ([A-Za-z0-9_-]+)", last)
+        if not mm or "PLAN ONLY" in last:
             break
-        name = name.split(" ")[0]
+        name = mm.group(1)
         lines = cand.get(name)
         if name in ("policy-iotaA",):
             lines = ["iotaA_0"]
@@ -75,7 +76,7 @@ def main():
             for v in rng:
                 spec["set"][ln] = v
                 l2 = run(spec)
-                if not l2.startswith("NO: " + name):
+                if not re.search(r"NO: " + re.escape(name) + r"\b", l2):
                     print("  %s %d -> %s" % (ln, v, l2), flush=True)
                     ok = True
                     break

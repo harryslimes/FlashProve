@@ -54,3 +54,28 @@ agreement 98.97%, last position 32/32, mean KL 2.3e-4; T=1024, 8 windows: 93.80%
 0.0128 (agreement falls from 97.8% in the first quarter of the window to 90.5% in the last).
 Integer model vs float (all 28 layers, T=64, 32 held-out windows): 95.75% of positions agree with
 float plain rope (last position 32/32), 95.12% with float llama3 rope (last 31/32).
+
+## T = 128 (kits/r28_T128, spec_real_L28_T128.json)
+
+Same weights, packing, scales (KL.bin byte-identical to kits/r28b; the worst-case check, which is
+prompt- and window-independent, passed again), default commit mode, exact match. Window lines: lt 7,
+la 14, every matrix line one larger, iotaH_* re-derived. One frame line differs from the T=64 kit:
+`group link 1 19 18 17 13` (message 2^18) with `stages link 4 3 18 17 3 3 16 16 3 3 15 15 0 0 15 15`.
+With the T=64 link group (2^17) cp_prove ended `p258 end 1 guard` at T=128, on the real model
+(results/s4a_*) and on synthetic weights (results/s5u17_*); synthetic weights with the 2^18 link
+group gave YES (results/s5u18_*). The guard's own line is hidden by the serving build; not diagnosed
+further.
+
+| | T=64 (s3b) | T=128 (s4b) |
+|---|---|---|
+| commit (of it: phase check = worst-case check + sums) | 1771 s (1098 s) | 1808 s (1097 s) |
+| commit peak RSS | 45.8 GB | 45.8 GB |
+| prove, next token (wall; from -out creation to proof) | 112 s (86 s) | 153 s (84 s; ~40 s of the wall time before cp_prove's start-up, probably the GPU lock) |
+| prove, own reply tokens 64..127 + y | — | 97 s (85 s) |
+| prove peak RSS | 41.3 GB | 41.3 GB |
+| verify | 2.8 s, 0.5 GB | 3.6 s, 0.8 GB |
+| proof | 12,083,964 B | 12,030,700 B (own-reply proof 12,018,812 B) |
+| key / leaf | 2,602,984 / 1,279,752 B | 2,601,608 / 1,280,424 B |
+
+Planning-call proof sizes for untested kits (same scales): T=256 (link 2^19) 12.27 MB average,
+T=1024 (link 2^22) 11.11 MB average.
