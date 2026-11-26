@@ -123,9 +123,33 @@ struct Borrowed {
 static inline void gemm_tn(cublasHandle_t handle, int m, int n, int k, const int8_t *A, size_t lda, const int8_t *B,
                            size_t ldb, int *C, size_t ldc, bool add, int times = 1) {
   const int beta = add ? 1 : 0;
-  const cublasStatus_t status =
-      cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, m, n, k, &times, A, CUDA_R_8I, (int)lda, B, CUDA_R_8I, (int)ldb,
-                   &beta, C, CUDA_R_32I, (int)ldc, CUBLAS_COMPUTE_32I, CUBLAS_GEMM_DEFAULT);
+  // Port: on a GB10 (sm_121) cuBLAS 13.4 refuses some shapes of this product with
+  // CUBLAS_STATUS_NOT_SUPPORTED (seen: m 408 with n above 16; m 400 with ldc 408; m 64 with n 17),
+  // by rules that its documentation does not give. A refused product is taken in two parts, rows
+  // first and then columns, until cuBLAS takes each part: row i of A gives row i of C and column j
+  // of B column j of C, so the integer sums are the same.
+  struct Parts {
+    cublasHandle_t handle;
+    int k, lda, ldb, ldc;
+    const int *times, *beta;
+    cublasStatus_t operator()(int m_, int n_, const int8_t *A_, const int8_t *B_, int *C_) const {
+      const cublasStatus_t st = cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, m_, n_, k, times, A_, CUDA_R_8I, lda, B_,
+                                             CUDA_R_8I, ldb, beta, C_, CUDA_R_32I, ldc, CUBLAS_COMPUTE_32I, CUBLAS_GEMM_DEFAULT);
+      if (st != CUBLAS_STATUS_NOT_SUPPORTED) return st;
+      if (m_ > 8) {
+        const int first = m_ / 2 / 4 * 4;
+        const cublasStatus_t one = (*this)(first, n_, A_, B_, C_);
+        return one != CUBLAS_STATUS_SUCCESS ? one : (*this)(m_ - first, n_, A_ + (size_t)first * lda, B_, C_ + first);
+      }
+      if (n_ > 1) {
+        const int first = n_ / 2;
+        const cublasStatus_t one = (*this)(m_, first, A_, B_, C_);
+        return one != CUBLAS_STATUS_SUCCESS ? one : (*this)(m_, n_ - first, A_, B_ + (size_t)first * ldb, C_ + (size_t)first * ldc);
+      }
+      return st;
+    }
+  };
+  const cublasStatus_t status = Parts{handle, k, (int)lda, (int)ldb, (int)ldc, &times, &beta}(m, n, A, B, C);
   if (status != CUBLAS_STATUS_SUCCESS) {
     // n is not printed: in the routed experts' product (grouped_blocks() in
     // prover/weights_blocks/experts.cuh) it depends on the number of tokens routed to an expert,

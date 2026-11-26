@@ -48,7 +48,7 @@
 // alone. Both forms are meant to give the same sums.
 // Three tests that are not part of this repository compare the sums with a plain kernel's: two
 // test the selected form, and one tests both forms (it builds only at 1).
-#define EXPERTS_IN_ONE_LAUNCH 1
+#define EXPERTS_IN_ONE_LAUNCH 0 // exp/sm120: was 1; pk::Tile4<NL,NS>::SMEM is tiled for sm_90's 227 KB (two 66,048 B weight buffers alone exceed sm_120's 101,376 B)
 #if EXPERTS_IN_ONE_LAUNCH
 #include "weights_blocks/experts_in_one_launch.cuh"
 #endif
