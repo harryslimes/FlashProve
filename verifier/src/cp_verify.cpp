@@ -2440,13 +2440,18 @@ static int runStage(const StageInputs &in) {
         onePlacement = placedAlike(layoutH.find(l, "M" + std::to_string(linksH[l].tl->pxMat[i])),
                                    layoutH.find(0, "M" + std::to_string(linksH[0].tl->pxMat[i])));
     }
+  // A dense model (NE 0) with neither clamp line meets routed-experts and both-clamps: it is the
+  // standard dense parameter form (verifier/docs/parameter-file.md). With experts the two
+  // conditions are unchanged. A clamp line on a dense model is refused earlier (policy-gcl,
+  // policy-rcl), so denseStandard never hides a clamp.
+  const bool denseStandard = h.NE == 0 && !RCL && !GCL;
   // table-digests is met when the digest set the model uses is complete: four tables with experts,
   // the three it uses (SILU, RoPE, softmax; not FS/SIG) for a dense model.
   const bool tablesComplete =
       h.NE ? tblAt == TBLW
            : (tblCount[0] == DW && tblCount[1] == 0 && tblCount[2] == DW && tblCount[3] == DW);
   string notServed =
-      servedForm({h.NE > 0, residualStreamLimbs == 5, RCL && GCL,
+      servedForm({h.NE > 0 || denseStandard, residualStreamLimbs == 5, (RCL && GCL) || denseStandard,
                     h.toksrc == 1, layoutP != nullptr,
                     tablesComplete, !egSeen && !smaxSeen, h.Sx < 32, h.D == 2048, oneShift, onePlacement,
                     h.Sx == 12 && h.rx == 8, rotaryServed(h.theta0, dh, h.lt),
