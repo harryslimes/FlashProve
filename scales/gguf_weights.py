@@ -62,7 +62,7 @@ computes a model's quantization scales, reads the model through this module. Typ
 
 Model.tensor() reads only the tensor types F32 (plain float32), Q4_K, Q5_K and Q6_K (ggml's
 quantized block formats with codes of 4, 5 and 6 bits) and the wider types Q8_0, F16 and BF16, and
-shape_words() accepts only the architecture llama4. ModelError reports unusable input, but a malformed file may instead hang
+shape_words() accepts the architectures llama4 and llama (ARCHITECTURES). ModelError reports unusable input, but a malformed file may instead hang
 gguf's reader or exhaust memory: see Model.__init__(). The module prints nothing.
 
 The public package gguf (the folder gguf-py of github.com/ggml-org/llama.cpp) parses the container,
@@ -100,6 +100,11 @@ import torch
 
 GGUF_PY_VERSION = "0.19.0"  # open_model requires this version of the package gguf; the decoders are compared with it
 ARCHITECTURE = "llama4"  # the value of the key general.architecture, and the prefix of the other metadata keys
+# The architectures that shape_words() accepts, each with its interval of layers without rotary
+# encoding (0: every layer has it). "llama" is a dense Llama 3.x model packed into the same layout by
+# llama32/hf_to_gguf.py (mixture-of-experts layers at every second layer, which compute the dense
+# layer exactly); it has rotary encoding in every layer.
+ARCHITECTURES = {"llama4": 4, "llama": 0}
 REQUIRED = object()  # marks a key of SHAPE_KEYS without which the model is rejected
 # The shape parameters that the metadata give. A row has the parameter's name in the result of shape_words, its type,
 # its key after the prefix, and its value if the first shard does not have the key. The last two defaults are those of
@@ -479,23 +484,24 @@ def shape_words(model):
     both in ascending order. SHAPE_KEYS and SHAPE_TENSORS explain the other keys.
     """
     architecture = model.metadata("general.architecture")
-    if architecture != ARCHITECTURE:
-        raise ModelError(f"the model's general.architecture is not {ARCHITECTURE!r}, the only one that is supported")
+    if architecture not in ARCHITECTURES:
+        raise ModelError(f"the model's general.architecture is not one of {sorted(ARCHITECTURES)!r}, the ones that are supported")
+    no_rope_interval = ARCHITECTURES[architecture]
     shape = {}
     for parameter, kind, key, if_absent in SHAPE_KEYS:
-        value = model.metadata(f"{ARCHITECTURE}.{key}", if_absent)
+        value = model.metadata(f"{architecture}.{key}", if_absent)
         if value is REQUIRED:
-            raise ModelError(f"the model's first shard has no metadata key {ARCHITECTURE}.{key}")
+            raise ModelError(f"the model's first shard has no metadata key {architecture}.{key}")
         if type(value) is not kind or (kind is int and value < 1):
             wanted = "a positive integer" if kind is int else "a floating-point number"
-            raise ModelError(f"the metadata key {ARCHITECTURE}.{key} of the model's first shard must be {wanted}")
+            raise ModelError(f"the metadata key {architecture}.{key} of the model's first shard must be {wanted}")
         shape[parameter] = value
     key, wanted = EXPERTS_PER_TOKEN
-    if model.metadata(f"{ARCHITECTURE}.{key}", wanted) != wanted:
-        raise ModelError(f"the key {ARCHITECTURE}.{key} is not {wanted}; only {wanted} expert per token is supported")
+    if model.metadata(f"{architecture}.{key}", wanted) != wanted:
+        raise ModelError(f"the key {architecture}.{key} is not {wanted}; only {wanted} expert per token is supported")
     layers = range(shape["L"])
     shape["moe"] = [layer for layer in layers if (layer + 1) % MOE_INTERVAL == 0]
-    shape["rope"] = [layer for layer in layers if (layer + 1) % NO_ROPE_INTERVAL != 0]
+    shape["rope"] = [layer for layer in layers if not no_rope_interval or (layer + 1) % no_rope_interval != 0]
     for parameter, name in SHAPE_TENSORS:
         shape[parameter] = _outputs(model, name)
     shape["H"] //= shape["dh"]

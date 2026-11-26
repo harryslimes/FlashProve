@@ -687,14 +687,25 @@ inline void locate(Tensor &tensor, const Shard &shard) {
 // w = RNE(2^e * p) is the element's integer. The page docs/model.md writes pi for p, c_0 for c and,
 // in the block formats, h and h_min for d and dmin, mn for m, and c for the code q.
 
-// The only model width (metadata key embedding_length) and head dimension (attention.key_length)
-// that plan() accepts. The two constants below are right for these values only. kQueryConstant
-// includes the attention scale, 1 / sqrt(128).
-constexpr std::uint32_t kWidth = 5120;
+// The model widths (metadata key embedding_length) and the head dimension (attention.key_length)
+// that plan() accepts, each with its two constants c, as binary32 bit patterns: RN32(sqrt(d) / 64)
+// and, for attn_q, RN32(sqrt(d) / 64 / sqrt(dh)), which includes the attention scale 1 / sqrt(dh).
+// d = 5120 is Llama 4 Maverick's; d = 3072 is Llama 3.2 3B's (both with dh = 128). The constants were
+// computed to 200 bits and rounded once to binary32 (llama32/README.md says how).
 constexpr std::uint32_t kHeadDimension = 128;
-
-constexpr std::uint32_t kNormConstant = 0x3F8F1BBDu;  // RN32(sqrt(5120) / 64), as a binary32 bit pattern
-constexpr std::uint32_t kQueryConstant = 0x3DCA62C2u; // RN32(sqrt(5120) / 64 / sqrt(128)), as a binary32 bit pattern
+struct WidthConstants {
+  std::uint64_t width;
+  std::uint32_t norm, query;
+};
+constexpr WidthConstants kWidths[] = {
+    {5120, 0x3F8F1BBDu, 0x3DCA62C2u},
+    {3072, 0x3F5DB3D7u, 0x3D9CC471u},
+};
+// Set by plan() from the first file's embedding_length, before any tensor is classified.
+std::uint64_t kWidth = 0;
+std::uint32_t kNormConstant = 0, kQueryConstant = 0;
+// Placeholders in kLayerKinds for the two constants, resolved by classify().
+constexpr std::uint32_t kUseNorm = 1, kUseQuery = 2;
 
 // A tensor with the role matrix or embedding is committed. The output head has the role matrix.
 enum class Role { ignored, norm, matrix, embedding };
@@ -718,19 +729,19 @@ struct LayerKind {
 constexpr LayerKind kLayerKinds[] = {
     {"attn_norm", Role::norm, nullptr, 0},
     {"ffn_norm", Role::norm, nullptr, 0},
-    {"attn_q", Role::matrix, "attn_norm", kQueryConstant},
-    {"attn_k", Role::matrix, "attn_norm", kNormConstant},
-    {"attn_v", Role::matrix, "attn_norm", kNormConstant},
+    {"attn_q", Role::matrix, "attn_norm", kUseQuery},
+    {"attn_k", Role::matrix, "attn_norm", kUseNorm},
+    {"attn_v", Role::matrix, "attn_norm", kUseNorm},
     {"attn_output", Role::matrix, nullptr, 0},
-    {"ffn_gate", Role::matrix, "ffn_norm", kNormConstant},
-    {"ffn_up", Role::matrix, "ffn_norm", kNormConstant},
+    {"ffn_gate", Role::matrix, "ffn_norm", kUseNorm},
+    {"ffn_up", Role::matrix, "ffn_norm", kUseNorm},
     {"ffn_down", Role::matrix, nullptr, 0},
-    {"ffn_gate_inp", Role::matrix, "ffn_norm", kNormConstant},
-    {"ffn_gate_shexp", Role::matrix, "ffn_norm", kNormConstant},
-    {"ffn_up_shexp", Role::matrix, "ffn_norm", kNormConstant},
+    {"ffn_gate_inp", Role::matrix, "ffn_norm", kUseNorm},
+    {"ffn_gate_shexp", Role::matrix, "ffn_norm", kUseNorm},
+    {"ffn_up_shexp", Role::matrix, "ffn_norm", kUseNorm},
     {"ffn_down_shexp", Role::matrix, nullptr, 0},
-    {"ffn_gate_exps", Role::matrix, "ffn_norm", kNormConstant},
-    {"ffn_up_exps", Role::matrix, "ffn_norm", kNormConstant},
+    {"ffn_gate_exps", Role::matrix, "ffn_norm", kUseNorm},
+    {"ffn_up_exps", Role::matrix, "ffn_norm", kUseNorm},
     {"ffn_down_exps", Role::matrix, nullptr, 0},
 };
 
@@ -762,7 +773,7 @@ inline Use classify(const std::string &name, std::uint64_t layers) {
     Use use;
     use.role = known.role;
     if (known.norm != nullptr) use.norm = prefix + digits + "." + known.norm + ".weight";
-    use.constant = known.constant;
+    use.constant = known.constant == kUseQuery ? kQueryConstant : known.constant == kUseNorm ? kNormConstant : 0;
     return use;
   }
   return {};
@@ -1282,7 +1293,9 @@ inline std::vector<Job> plan(std::vector<Shard> &shards) {
   const auto key_length = first.metadata.find(prefix + ".attention.key_length");
   const bool has_head_dimension = key_length != first.metadata.end() && key_length->second.is_unsigned();
   const std::uint64_t head_dimension = has_head_dimension ? key_length->second.number : kHeadDimension;
-  if (width != kWidth) outside_the_rule(Status::bound, first.path + ": the embedding_length is not 5120.");
+  for (const WidthConstants &w : kWidths)
+    if (w.width == width) kWidth = w.width, kNormConstant = w.norm, kQueryConstant = w.query;
+  if (width != kWidth) outside_the_rule(Status::bound, first.path + ": the embedding_length is not 5120 or 3072.");
   if (head_dimension != kHeadDimension) {
     outside_the_rule(Status::bound, first.path + ": the attention.key_length is not 128.");
   }
@@ -1304,7 +1317,7 @@ inline std::vector<Job> plan(std::vector<Shard> &shards) {
       if (use.role == Role::norm) {
         if (tensor.type != kTypeF32) fail(Status::type, "The norm " + tensor.name + " must have the storage type F32.");
         if (tensor.elements != kWidth) {
-          fail(Status::container, "The norm " + tensor.name + " does not have 5120 elements.");
+          fail(Status::container, "The norm " + tensor.name + " does not have embedding_length elements.");
         }
       } else {
         if (tensor.type != kTypeF32 && tensor.type != kTypeQ4K && tensor.type != kTypeQ5K && tensor.type != kTypeQ6K &&
@@ -1325,7 +1338,7 @@ inline std::vector<Job> plan(std::vector<Shard> &shards) {
     job.embedding = use.role == Role::embedding;
     if (!use.norm.empty()) {
       if (tensor->dims[0] != kWidth) {
-        fail(Status::container, "The tensor " + tensor->name + " reads a norm, so its first dimension must be 5120.");
+        fail(Status::container, "The tensor " + tensor->name + " reads a norm, so its first dimension must be embedding_length.");
       }
       const auto norm = by_name.find(use.norm);
       if (norm == by_name.end()) {

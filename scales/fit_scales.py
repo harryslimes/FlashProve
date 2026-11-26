@@ -235,11 +235,14 @@ def fit(shape, maxima, exponents, e_res=11, eg=SILU_KEY_EXPONENT):
     # c is the value that must fit in the cell. The square root and the quotient are binary64
     # operations, each rounded once. The conversion's constant sqrt(d) / 64 is c 2^(t - 6), so in
     # the product of a norm's output with a weight matrix c cancels and 2^(t - 6) is left. That
-    # factor is 1 for d from 4,096 to 16,383 (the programs in weight_sums/ accept only 5,120). At
-    # another d the shifts after these products, and E_logit, are off by t - 6 bits. fit() does not
-    # check for this.
+    # factor is 1 for d from 4,096 to 16,383. At another d (Llama 3.2 3B's 3,072: t = 5) the products
+    # carry the factor 2^(t - 6), and `wide` = t - 6 is added to the shifts after these products
+    # (kq, kk, kv, kg, ku, kr, kgR, kuR) and to E_logit, so that each shift lands on the cell's
+    # fitted exponent as at d = 5,120. (Without it, at d = 3,072 every such cell came out one bit
+    # coarser than fitted and the attention scores two bits flatter.)
     t = (d.bit_length() - 1) // 2
     c = math.sqrt(d / 4**t)
+    wide = t - 6
 
     # M - K = Es + t must not exceed NORM_SPAN.
     def fitted_norm(site, layer):
@@ -294,12 +297,12 @@ def fit(shape, maxima, exponents, e_res=11, eg=SILU_KEY_EXPONENT):
         row = {
             # Before their shift, the rotary step multiplies q and k by table entries with the
             # factor 2^ROTARY_EXPONENT, or, with rp = 0, only by that factor.
-            "kq": es["n1"] + e("attn_q", layer) - es["q"] + ROTARY_EXPONENT,
-            "kk": es["n1"] + e("attn_k", layer) - es["k"] + ROTARY_EXPONENT,
-            "kv": es["n1"] + e("attn_v", layer) - es["v"],
+            "kq": es["n1"] + e("attn_q", layer) - es["q"] + ROTARY_EXPONENT + wide,
+            "kk": es["n1"] + e("attn_k", layer) - es["k"] + ROTARY_EXPONENT + wide,
+            "kv": es["n1"] + e("attn_v", layer) - es["v"] + wide,
             "ko": es["v"] + e("attn_output", layer) - e_res,
-            "kg": es["n2"] + e(gate, layer) - eg,
-            "ku": es["n2"] + e(up, layer) - es["u"],
+            "kg": es["n2"] + e(gate, layer) - eg + wide,
+            "ku": es["n2"] + e(up, layer) - es["u"] + wide,
             "kd": SILU_OUT_EXPONENT + es["u"] + e(down, layer) - e_res,
             "M1": NORM_K + es["n1"] + t,
             "K1": NORM_K,
@@ -309,9 +312,9 @@ def fit(shape, maxima, exponents, e_res=11, eg=SILU_KEY_EXPONENT):
             "rp": 1 if layer in rope else 0,
         }
         if layer in moe:
-            row["kr"] = es["n2"] + e("ffn_gate_inp", layer) - ROUTER_EXPONENT
-            row["kgR"] = es["n2"] + e("ffn_gate_exps", layer) - eg
-            row["kuR"] = es["n2"] + e("ffn_up_exps", layer) - es["uR"]
+            row["kr"] = es["n2"] + e("ffn_gate_inp", layer) - ROUTER_EXPONENT + wide
+            row["kgR"] = es["n2"] + e("ffn_gate_exps", layer) - eg + wide
+            row["kuR"] = es["n2"] + e("ffn_up_exps", layer) - es["uR"] + wide
         rows.append(row)
 
     # The integer norm adds its epsilon to the sum, not the mean, of the d squares of stream values
@@ -337,7 +340,7 @@ def fit(shape, maxima, exponents, e_res=11, eg=SILU_KEY_EXPONENT):
         "theta": int(theta) if theta == int(theta) else theta,  # a whole number is written without a point
         "e_res": e_res,
         # A logit of the model is an integer logit divided by 2^E_logit.
-        "E_logit": final + whole(pick(exponents, ["output"], "the exponent of output"), "the exponent of output"),
+        "E_logit": final + whole(pick(exponents, ["output"], "the exponent of output"), "the exponent of output") + wide,
     }
 
     notes = []

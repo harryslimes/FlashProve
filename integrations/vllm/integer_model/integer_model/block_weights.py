@@ -302,9 +302,12 @@ class _Kind:
     constant: int = 0
 
 
-# The two values of c_0. d is the model's width and dh is the head dimension.
-_C0 = 0x3F8F1BBD  # RN32(sqrt(d) / 64) for d = 5,120
-_C0_QUERY = 0x3DCA62C2  # RN32(sqrt(d) / 64 / sqrt(dh)) for d = 5,120 and dh = 128
+# The two values of c_0. d is the model's width and dh is the head dimension. _KINDS holds the
+# markers _C0 and _C0_QUERY; _CONSTANTS gives their binary32 bit patterns for each known width
+# (dh = 128): RN32(sqrt(d) / 64) and RN32(sqrt(d) / 64 / sqrt(dh)), as in weight_sums.cpp.
+_C0 = 1
+_C0_QUERY = 2
+_CONSTANTS = {5120: {_C0: 0x3F8F1BBD, _C0_QUERY: 0x3DCA62C2}, 3072: {_C0: 0x3F5DB3D7, _C0_QUERY: 0x3D9CC471}}
 
 # The keys are the names of WeightSource.matrix, and "Emb" for the embedding.
 _KINDS = {
@@ -597,9 +600,9 @@ class GgufBlocks:
                 )
                 head = metadata.get(prefix + "attention.key_length", 128)
                 # As in _read_shard, the values are not printed.
-                if (width, head) != (5120, 128):
+                if width not in _CONSTANTS or head != 128:
                     raise WeightsRejected(
-                        f"{shard}: the metadata do not give width 5,120 and head dimension 128. "
+                        f"{shard}: the metadata do not give width 5,120 or 3,072 and head dimension 128. "
                         "The conversion rule is defined only for these. This must be the model's "
                         "first file, which holds the metadata."
                     )
@@ -783,7 +786,7 @@ class GgufBlocks:
             return None
         stored = torch.empty(4 * self._p.d, dtype=torch.uint8)
         self._read(self._tensors[norm], 0, 4 * self._p.d, stored)
-        constant = torch.tensor([_KINDS[name].constant], dtype=torch.int32).view(torch.float32)
+        constant = torch.tensor([_CONSTANTS[self._p.d][_KINDS[name].constant]], dtype=torch.int32).view(torch.float32)
         return stored.view(torch.float32) * constant
 
     def blocks(self, name: str, layer: int | None, rows: range) -> torch.Tensor:

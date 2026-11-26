@@ -171,19 +171,23 @@ __global__ void integers(const uint8_t *bytes, uint32_t type, uint64_t first, ui
     w[i] = (Int)x;
   }
 }
-// The norm whose gains multiply a tensor ("": none), and c_0, the c of gains(): sqrt(d) / 64,
-// for attn_q also divided by sqrt(dh); right only for width d = 5,120 and head dimension dh = 128.
+// The norm whose gains multiply a tensor ("": none), and c_0, the c of gains(): RN32(sqrt(d) / 64),
+// for attn_q RN32(sqrt(d) / 64 / sqrt(dh)). Known for dh = 128 and the widths of width_known():
+// d = 5,120 (Llama 4 Maverick) and d = 3,072 (Llama 3.2 3B); the bit patterns are those of
+// weight_sums/weight_sums.cpp (kWidths), computed to 200 bits and rounded once.
 struct Reads {
   const char *norm;
   uint32_t c_word;
 };
-inline Reads reads(const std::string &kind) {
-  if (kind == "attn_q") return {"attn_norm", 0x3DCA62C2u};
-  if (kind == "attn_k" || kind == "attn_v") return {"attn_norm", 0x3F8F1BBDu};
+inline bool width_known(uint64_t d, uint64_t dh) { return dh == 128 && (d == 5120 || d == 3072); }
+inline Reads reads(const std::string &kind, uint64_t d) {
+  const uint32_t c = d == 3072 ? 0x3F5DB3D7u : 0x3F8F1BBDu, cq = d == 3072 ? 0x3D9CC471u : 0x3DCA62C2u;
+  if (kind == "attn_q") return {"attn_norm", cq};
+  if (kind == "attn_k" || kind == "attn_v") return {"attn_norm", c};
   for (const char *k :
        {"ffn_gate", "ffn_up", "ffn_gate_inp", "ffn_gate_shexp", "ffn_up_shexp", "ffn_gate_exps", "ffn_up_exps"})
-    if (kind == k) return {"ffn_norm", 0x3F8F1BBDu};
-  if (kind == "output") return {"output_norm", 0x3F8F1BBDu};
+    if (kind == k) return {"ffn_norm", c};
+  if (kind == "output") return {"output_norm", c};
   return {"", 0};
 }
 

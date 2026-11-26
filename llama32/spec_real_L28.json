@@ -1,0 +1,76 @@
+{
+ "base": "prover/examples/target_small_f2_roomy/policy.txt",
+ "set": {
+  "L": 28,
+  "d": 3072,
+  "H": 24,
+  "G": 8,
+  "dh": 128,
+  "f": 8192,
+  "fe": 4096,
+  "NE": 32,
+  "V": 128256,
+  "theta0_lo": 500000,
+  "la": 13,
+  "iota_0": 1,
+  "iota_1": 2,
+  "iota_2": 1,
+  "iota_3": 2,
+  "iota_4": 1,
+  "iota_5": 1,
+  "table": "10 29 40697856 65535 0 17",
+  "iotaH_0": 4,
+  "iotaH_1": 3,
+  "iotaH_2": 3,
+  "iotaH_3": 2,
+  "iotaH_4": 2,
+  "group folded": "1 24 22 13 6",
+  "stages folded": "5 2 21 12 4 2 17 12 4 2 13 12 0 0 14 14",
+  "group omega": "1 22 18 13 6",
+  "stages omega": "4 3 18 14 4 3 14 13 0 0 15 15",
+  "group own": "1 22 18 13 8",
+  "stages own": "4 3 18 15 3 3 15 14 3 3 13 13 0 0 15 15",
+  "group once-folded": "1 24 22 13 6",
+  "stages once-folded": "5 2 21 12 4 2 17 12 4 2 13 12 0 0 14 14",
+  "group once-omega": "1 22 18 13 6",
+  "stages once-omega": "4 3 18 14 4 3 14 13 0 0 15 15",
+  "group once-own": "1 22 18 13 8",
+  "stages once-own": "4 3 18 15 3 3 15 14 3 3 13 13 0 0 15 15",
+  "group once-ranges": "1 22 18 16 12",
+  "stages once-ranges": "4 3 19 17 3 3 17 17 0 0 20 20",
+  "ranges-part": 14,
+  "hr": 2
+ },
+ "kl": {
+  "layer": [
+   29,
+   29,
+   17,
+   7,
+   9,
+   15,
+   9,
+   43,
+   30,
+   43,
+   30,
+   12,
+   1
+  ],
+  "moe": [
+   24,
+   8,
+   15
+  ]
+ },
+ "replace_lines": [
+  [
+   "call R16c R16 QK QKH XR LR LT DD",
+   "call R16c R16 QK QKH XR LR LT DD LH"
+  ],
+  [
+   "call R8 R8 GH UH OH DH VH ROW LH SEL L3 G0",
+   "call R8 R8 GH UH OH DH VH ROW SEL L3 G0"
+  ]
+ ]
+}
