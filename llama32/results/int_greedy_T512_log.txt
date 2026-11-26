@@ -1,0 +1,8 @@
+/home/jc2301/fp3b-runs/venv-cuda/lib/python3.12/site-packages/torch/cuda/__init__.py:283: UserWarning: 
+    Found GPU0 NVIDIA GB10 which is of cuda capability 12.1.
+    Minimum and Maximum cuda capability supported by this version of PyTorch is
+    (8.0) - (12.0)
+    
+loaded in 35.7 s
+generated 448 tokens in 197.9 s (0.438 s per reply token); full-window check: 0 disagreements; y 627 (check 627)
+250.89 s wall, 35589508 kB RSS

@@ -99,3 +99,16 @@ stages `4 3 20 17 3 3 17 16 3 3 15 15 0 0 15 15`. First commit, first prove: no 
 Rope at T=512 (float32, 8 windows): plain vs llama3 top-1 agreement 96.83%, last 8/8, KL 0.0047.
 Integer vs float at T=512 (6 held-out windows): 96.65% with plain rope, 94.63% with llama3 rope,
 last position 6/6 both.
+
+## Own-reply windows from the integer model on the GPU (int_greedy.py)
+
+`own_window.py` now uses `int_greedy.py` by default: the Python integer reference itself on CUDA
+(torch 2.9.1+cu130 in a separate venv; its sm_120 code runs on the GB10), with its key/value cache.
+Checks before use: full-window logits (512 x 128,256 int64) on CUDA equal those on the CPU for 3
+windows; incremental extend() equals the full pass at every position on one window. Run under the
+GPU lock. The float generator stays available (`--float HF_DIR`).
+
+64-token prompt + 448 reply tokens at T=512: load 36 s, generation 197.9 s (0.438 s per token), full
+check 0 disagreements. cp_prove (on the s6a commitment) accepted it on the first try: 82.8 s wall
+(70 s from start-up to proof), proof 12,698,356 B; the upstream cp_verify said YES (tokens=64..511),
+8.7 s; one changed reply token: NO: proof-refused.
