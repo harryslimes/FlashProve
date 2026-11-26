@@ -1,0 +1,16 @@
+commit: Thu Nov 26 04:11:27 PM GMT 2026
+324.41 s elapsed, 13617424 kB max RSS
+id 9c9ab4f565610a1d76700752e2051d5ce84359fea97d5c85d3bd27bb6f1f3699
+prove: Thu Nov 26 04:16:51 PM GMT 2026
+21.63 s elapsed, 7426076 kB max RSS
+verify: Thu Nov 26 04:17:13 PM GMT 2026
+0.72 s elapsed, 120776 kB max RSS
+cp_verify status 0
+covered: r=63 e=64 T=64 C=256 theta=256 cap=0 s=18 sh=8 positions=63..63 tokens=none y=yes next-token=yes policy=exact-match above-clip=0 (places in the request, counted from 0; y=yes: the answer is about y too; it is about nothing else; above-clip: so many of the tokens named by tokens= may cost more than C, and such a token may be any token. It is no limit on the tokens that may be any token: one that costs C or less may be any token too where the committed model's logits lie close together, and no verifier sees that. All costs, each counted as at most C, add up to at most theta times the number of these tokens)
+commitment: 69 closeness rounds of the one-time files rest on another source than the bound within a third of the distance; the table has a record: the binding of the weights rests on the theorem on codes (ePrint 2025/2055, Theorem 4.6), taken as given
+proof of work: up to 32 bits counted in 48 rounds; with it the least round has 128.00 bits, without it 96.23 bits
+result-v1 status=0 claim=next-token id=9c9ab4f565610a1d76700752e2051d5ce84359fea97d5c85d3bd27bb6f1f3699 bits=128 work=32 work-rounds=48 least-round=128.00 least-round-without-work=96.23 commitment-assumed-rounds=69 record=1 r=63 e=64 T=64 tokens=none y=yes policy=exact-match C=256 theta=256 cap=0 s=18 sh=8 sT=4 F=24 above-clip=0 leaf=0 stages=key,leaf,request dw=8 build=93afdaf592393a54ebd17b681d1c03295eb883f0161ff0e6ab872a3b39939595
+YES
+total 3444
+-rw------- 1 jc2301 jc2301 3520052 Nov 26 16:17 example.proof
+-rw------- 1 jc2301 jc2301       4 Nov 26 16:17 example.y

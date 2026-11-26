@@ -40,3 +40,17 @@ the integer model (integrations/vllm/integer_model) with the float model (`float
 
 On the GB10 the page cache counts as GPU memory in use; `evict.py` drops this work's files from it
 before cp_commit / cp_prove (their start-up test, GPU_IN_USE_MIB).
+
+## Results on the GB10 (results/)
+
+| stage | kit | commit | prove | verify | proof | cp_verify |
+|---|---|---|---|---|---|---|
+| synthetic weights, 3B shape, L=4, T=64 | kits/syn_L4 | 292 s, 5.7 GB RSS | 16.8 s | 0.7 s | 3.51 MB | YES |
+| real weights, first 4 layers, T=64 | kits/r4c | 324 s, 13.6 GB RSS | 21.6 s | 0.7 s | 3.52 MB | YES |
+| real weights, all 28 layers, T=64 | kits/r28b | 1771 s, 45.8 GB RSS | 111.8 s, 41.3 GB RSS | 2.8 s | 12.08 MB | YES, y = 60704 "Paris" |
+
+Rope (float32, teacher-forced, plain theta 500,000 vs llama3 scaling): T=64, 32 windows: top-1
+agreement 98.97%, last position 32/32, mean KL 2.3e-4; T=1024, 8 windows: 93.80%, last 8/8, KL
+0.0128 (agreement falls from 97.8% in the first quarter of the window to 90.5% in the last).
+Integer model vs float (all 28 layers, T=64, 32 held-out windows): 95.75% of positions agree with
+float plain rope (last position 32/32), 95.12% with float llama3 rope (last 31/32).
