@@ -1,0 +1,5 @@
+iteration 0 float tokens 128 in 348.7 s integer pass 24.1 s disagreements 3 first [444]
+iteration 1 float tokens 66 in 178.5 s integer pass 23.7 s disagreements 2 first [467]
+iteration 2 float tokens 43 in 117.1 s integer pass 23.7 s disagreements 3 first [468]
+iteration 3 float tokens 42 in 117.0 s integer pass 23.6 s disagreements 1 first [487]
+iteration 4 float tokens 23 in 65.2 s integer pass 23.6 s disagreements 0 first []

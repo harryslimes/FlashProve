@@ -25,15 +25,15 @@ ids = [int(x) for x in np.fromfile(prompt, dtype="<u4")]
 P = len(ids)
 fixed = list(ids)
 for it in range(40):
-    w = list(fixed)
-    with torch.no_grad():
-        while len(w) < T:
-            w.append(int(fm.logits(w, rope="plain")[-1].argmax()))
+    import time
+    t0 = time.time()
+    w = fm.greedy(fixed, T - len(fixed), rope="plain") if len(fixed) < T else list(fixed)
+    t1 = time.time()
     seq = im.new_sequence()
     ch = im.extend(seq, w)
     im.free(seq)
     bad = [p for p in range(P - 1, T - 1) if int(ch[p]) != w[p + 1]]
-    print("iteration", it, "disagreements", len(bad), "first", bad[:1], flush=True)
+    print("iteration", it, "float tokens", T - len(fixed), "in %.1f s" % (t1 - t0), "integer pass %.1f s" % (time.time() - t1), "disagreements", len(bad), "first", bad[:1], flush=True)
     if not bad:
         np.array(w, dtype="<u4").tofile(out)
         print("window", w)

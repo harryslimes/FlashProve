@@ -86,6 +86,61 @@ class Model:
         x = norm(x, w["model.norm.weight"])
         return x @ w["lm_head.weight"].T
 
+    @torch.no_grad()
+    def greedy(self, tokens, n, rope="plain"):
+        """Appends n greedy tokens to `tokens` with a key/value cache (same arithmetic as logits(),
+        one position at a time after the prefix). Returns the new list."""
+        c, w = self.cfg, self.w
+        d, H, G = c["hidden_size"], c["num_attention_heads"], c["num_key_value_heads"]
+        dh = c.get("head_dim") or d // H
+        eps, L = c["rms_norm_eps"], c["num_hidden_layers"]
+        out = list(tokens)
+        Tmax = len(tokens) + n
+        inv = rope_freqs(c, rope)
+        ang = torch.arange(Tmax, dtype=torch.float64)[:, None] * inv[None, :]
+        COS = torch.cat([ang.cos(), ang.cos()], -1).to(torch.float32)
+        SIN = torch.cat([ang.sin(), ang.sin()], -1).to(torch.float32)
+
+        def norm(x, g):
+            return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + eps) * g
+
+        cache = [None] * L
+        pos, new = 0, list(tokens)
+        while True:
+            T = len(new)
+            cos, sin = COS[pos:pos + T], SIN[pos:pos + T]
+
+            def rot(x):
+                x1, x2 = x[..., : dh // 2], x[..., dh // 2:]
+                return x * cos + torch.cat([-x2, x1], -1) * sin
+            x = w["model.embed_tokens.weight"][torch.tensor(new)]
+            for l in range(L):
+                p = "model.layers.%d." % l
+                a = norm(x, w[p + "input_layernorm.weight"])
+                q = (a @ w[p + "self_attn.q_proj.weight"].T).view(T, H, dh).transpose(0, 1)
+                k = (a @ w[p + "self_attn.k_proj.weight"].T).view(T, G, dh).transpose(0, 1)
+                v = (a @ w[p + "self_attn.v_proj.weight"].T).view(T, G, dh).transpose(0, 1)
+                q, k = rot(q), rot(k)
+                if cache[l] is not None:
+                    k = torch.cat([cache[l][0], k], 1)
+                    v = torch.cat([cache[l][1], v], 1)
+                cache[l] = (k, v)
+                kk, vv = k.repeat_interleave(H // G, 0), v.repeat_interleave(H // G, 0)
+                S = kk.shape[1]
+                mask = torch.full((T, S), float("-inf")).triu(S - T + 1)
+                s_ = q @ kk.transpose(1, 2) / math.sqrt(dh) + mask
+                o = (s_.softmax(-1) @ vv).transpose(0, 1).reshape(T, H * dh)
+                x = x + o @ w[p + "self_attn.o_proj.weight"].T
+                m = norm(x, w[p + "post_attention_layernorm.weight"])
+                x = x + (torch.nn.functional.silu(m @ w[p + "mlp.gate_proj.weight"].T) * (m @ w[p + "mlp.up_proj.weight"].T)) @ w[p + "mlp.down_proj.weight"].T
+            lg = norm(x[-1:], w["model.norm.weight"]) @ w["lm_head.weight"].T
+            pos += T
+            if len(out) >= Tmax:
+                return out
+            t = int(lg[-1].argmax())
+            out.append(t)
+            new = [t]
+
 
 def main():
     from tokenizers import Tokenizer

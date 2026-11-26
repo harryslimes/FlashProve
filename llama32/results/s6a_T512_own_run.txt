@@ -1,0 +1,12 @@
+prove own: Thu Nov 26 09:09:03 PM GMT 2026
+82.85 s elapsed, 41331328 kB max RSS
+8.46 s elapsed, 2369216 kB max RSS
+cp_verify status 0
+covered: r=383 e=512 T=512 C=256 theta=256 cap=0 s=18 sh=8 positions=383..511 tokens=384..511 y=yes next-token=no policy=exact-match above-clip=0 (places in the request, counted from 0; y=yes: the answer is about y too; it is about nothing else; above-clip: so many of the tokens named by tokens= may cost more than C, and such a token may be any token. It is no limit on the tokens that may be any token: one that costs C or less may be any token too where the committed model's logits lie close together, and no verifier sees that. All costs, each counted as at most C, add up to at most theta times the number of these tokens)
+commitment: 74 closeness rounds of the one-time files rest on another source than the bound within a third of the distance; the table has a record: the binding of the weights rests on the theorem on codes (ePrint 2025/2055, Theorem 4.6), taken as given
+proof of work: up to 32 bits counted in 60 rounds; with it the least round has 128.00 bits, without it 96.23 bits
+result-v1 status=0 claim=exact-match id=83a2d12dd0a2a396b9c346a9fae47277ecfc4bba14cd2b309c9d8c8e5fd6f0e0 bits=128 work=32 work-rounds=60 least-round=128.00 least-round-without-work=96.23 commitment-assumed-rounds=74 record=1 r=383 e=512 T=512 tokens=384..511 y=yes policy=exact-match C=256 theta=256 cap=0 s=18 sh=8 sT=4 F=24 above-clip=0 leaf=0 stages=key,leaf,request dw=8 build=93afdaf592393a54ebd17b681d1c03295eb883f0161ff0e6ab872a3b39939595
+YES
+total 12400
+-rw------- 1 jc2301 jc2301 12692980 Nov 26 21:10 example.proof
+-rw------- 1 jc2301 jc2301        4 Nov 26 21:10 example.y

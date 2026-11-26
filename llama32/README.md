@@ -79,3 +79,23 @@ further.
 
 Planning-call proof sizes for untested kits (same scales): T=256 (link 2^19) 12.27 MB average,
 T=1024 (link 2^22) 11.11 MB average.
+
+## T = 512 (kits/r28_T512, spec_real_L28_T512.json)
+
+Same scales again (KL.bin byte-identical; worst-case check passed). Window lines lt 9, la 16, matrix
+lines three larger than at T=64, iotaA_0 55, iotaH_* re-derived; link group `1 21 20 17 13` with
+stages `4 3 20 17 3 3 17 16 3 3 15 15 0 0 15 15`. First commit, first prove: no guard.
+
+| | T=64 | T=128 | T=512 |
+|---|---|---|---|
+| commit (phase check) | 1771 s (1098 s) | 1808 s (1097 s) | 1910 s (1097 s; anchor-table 398 s vs ~250 s, a float-model run shared the CPU then) |
+| prove next token: wall (start-up to proof) | 112 s (86 s) | 153 s (84 s) | 81 s (70 s) |
+| prove own reply: wall (start-up to proof) | — | 97 s (85 s), 64 tokens | 83 s (71 s), 128 tokens (384..511) |
+| peak RSS commit / prove | 45.8 / 41.3 GB | 45.8 / 41.3 GB | 45.8 / 41.3 GB |
+| verify | 2.8 s, 0.5 GB | 3.6 s, 0.8 GB | 8.5 s, 2.4 GB |
+| proof (own-reply proof) | 12,083,964 B | 12,030,700 B (12,018,812) | 12,698,444 B (12,692,980) |
+| key / leaf | 2,602,984 / 1,279,752 | 2,601,608 / 1,280,424 | 2,604,104 / 1,279,920 |
+
+Rope at T=512 (float32, 8 windows): plain vs llama3 top-1 agreement 96.83%, last 8/8, KL 0.0047.
+Integer vs float at T=512 (6 held-out windows): 96.65% with plain rope, 94.63% with llama3 rope,
+last position 6/6 both.
