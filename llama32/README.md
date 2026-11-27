@@ -112,3 +112,15 @@ GPU lock. The float generator stays available (`--float HF_DIR`).
 check 0 disagreements. cp_prove (on the s6a commitment) accepted it on the first try: 82.8 s wall
 (70 s from start-up to proof), proof 12,698,356 B; the upstream cp_verify said YES (tokens=64..511),
 8.7 s; one changed reply token: NO: proof-refused.
+
+## Exact int8 decoder (int8_decode.py), now the default generator
+
+Weights as two balanced int8 limbs resident on the GPU (6.4 GB; with the decoded embedding 8.0 GB),
+one torch._int_mm per product (int32 accumulation, recombined in int64), everything else the
+reference's exact 64-bit arithmetic, routing fixed to expert 0 (asserted with --debug), no host sync
+per step, one CUDA graph per decode step. Checks (check_int8.py, results/int8_decode/): logits equal
+to the reference at every position of 3 held-out 512-token windows, full pass and token by token;
+the s7a window regenerated identically (448 tokens, y 627); a fresh 64+448 window (s8a) proved on
+the first try and accepted by the upstream cp_verify; a changed token: NO: proof-refused.
+Per token: reference 0.438 s, with the routed-expert cache 0.326 s, int8 without graph 0.101 s,
+int8 with graph 0.068 s (448 tokens in 30.4 s).

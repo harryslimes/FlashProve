@@ -2,10 +2,13 @@
 """Builds a window of T tokens: a prompt, then the integer model's own greedy choices. Writes
 little-endian uint32 (for prover/tools/make_request.py with r = len(prompt) - 1, e = T).
 
-usage: own_window.py KIT_DIR GGUF_DIR PROMPT.u32 T OUT.u32              (default: integer model on the GPU)
+usage: own_window.py KIT_DIR GGUF_DIR PROMPT.u32 T OUT.u32              (default: int8_decode.py)
+       own_window.py KIT_DIR GGUF_DIR PROMPT.u32 T OUT.u32 --reference    (int_greedy.py)
        own_window.py KIT_DIR GGUF_DIR PROMPT.u32 T OUT.u32 --float HF_DIR
 
-Default: int_greedy.py, the integer reference itself on CUDA with its key/value cache; every token
+Default: int8_decode.py, the exact int8 limb-split decoder with a CUDA graph per step (checked bit
+for bit against the reference; add --no-graph to run without the graph).
+--reference: int_greedy.py, the integer reference itself on CUDA with its key/value cache; every token
 is the integer model's choice by construction, re-checked by one full-window pass. Run under the GPU
 lock, with a CUDA torch.
 
@@ -56,9 +59,14 @@ def main():
     kit, gg, prompt, T, out = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
     if "--float" in sys.argv:
         return by_float(kit, gg, sys.argv[sys.argv.index("--float") + 1], prompt, T, out)
-    import int_greedy
-    sys.argv = [sys.argv[0], kit, gg, prompt, str(T), out]
-    int_greedy.main()
+    if "--reference" in sys.argv:
+        import int_greedy
+        sys.argv = [sys.argv[0], kit, gg, prompt, str(T), out]
+        return int_greedy.main()
+    import int8_decode
+    extra = [a for a in ("--no-graph", "--debug") if a in sys.argv]
+    sys.argv = [sys.argv[0], kit, gg, prompt, str(T), out] + extra
+    int8_decode.main()
 
 
 if __name__ == "__main__":

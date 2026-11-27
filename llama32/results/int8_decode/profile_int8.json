@@ -1,0 +1,11 @@
+{
+ "gpu_s_per_step": 0.06728318468749926,
+ "by_category": {
+  "int8 GEMM (_int_mm)": 0.04505542756250065,
+  "other int64 elementwise, reductions, lookups": 0.0165983009374988,
+  "copies/casts/limb stacking": 0.0030812655624996798,
+  "float64 GEMM (attention q.k, e.v)": 0.0022306810624997645,
+  "memcpy/memset": 0.00031750956250035917
+ },
+ "kernels_per_step": 16533.1875
+}

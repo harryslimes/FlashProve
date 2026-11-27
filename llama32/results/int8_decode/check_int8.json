@@ -1,0 +1,42 @@
+{
+ "load_s": 31.33504056930542,
+ "int8_weight_and_embedding_bytes": 8003911680,
+ "logits": [
+  {
+   "window": 0,
+   "full_logits_equal": true,
+   "incremental_logits_equal": true
+  },
+  {
+   "window": 1,
+   "full_logits_equal": true,
+   "incremental_logits_equal": true
+  },
+  {
+   "window": 2,
+   "full_logits_equal": true,
+   "incremental_logits_equal": true
+  }
+ ],
+ "no_graph": {
+  "seconds": 45.17594265937805,
+  "s_per_token": 0.10083915772182601,
+  "tokens_equal": true,
+  "y": 627,
+  "y_equal": true
+ },
+ "graph": {
+  "seconds": 31.28112530708313,
+  "s_per_token": 0.06982394041759628,
+  "tokens_equal": true,
+  "y": 627,
+  "y_equal": true
+ },
+ "graph_warm": {
+  "seconds": 30.56728219985962,
+  "s_per_token": 0.06823054434997695,
+  "tokens_equal": true,
+  "y": 627
+ },
+ "max_memory_allocated_GB": 20.863702528
+}
