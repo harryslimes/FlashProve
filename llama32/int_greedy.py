@@ -33,9 +33,33 @@ def load(kit, gg, device):
     json.dump({"weights": "blocks", "weight_settings": {"blocks": "gguf", "setup_folder": gg, "shards": shards}},
               open(os.path.join(folder, "integer_model.json"), "w"))
     try:
-        return load_from_folder(folder, device)
+        im = load_from_folder(folder, device)
     finally:
         shutil.rmtree(folder)
+    cache_routed_experts(im)
+    return im
+
+
+def cache_routed_experts(im):
+    """Keeps each routed expert's decoded matrix on the device after its first use, keyed on
+    (name, layer, expert). BlockWeights.matrix() otherwise copies the expert's blocks from host
+    memory and decodes them on every call; the decode is the reference's own and deterministic, so
+    the cached tensor is the same integers."""
+    from integer_model import block_weights
+    w = im.weights
+    if not isinstance(w, block_weights.BlockWeights):
+        return
+    plain = w.matrix
+    kept = {}
+
+    def matrix(name, layer=None, expert=None):
+        if name not in block_weights._ROUTED:
+            return plain(name, layer, expert)
+        key = (name, layer, expert)
+        if key not in kept:
+            kept[key] = plain(name, layer, expert)
+        return kept[key]
+    w.matrix = matrix
 
 
 def generate(im, prompt, T):
