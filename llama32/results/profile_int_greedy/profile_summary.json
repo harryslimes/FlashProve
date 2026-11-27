@@ -1,0 +1,807 @@
+{
+ "tokens": 32,
+ "wall_s_per_token_profiled": 0.7892465144395828,
+ "wall_s_per_token_unprofiled": 0.4347280189394951,
+ "cpu_s_per_token": 0.7981174600000001,
+ "cpu_s_per_token_unprofiled": 0.4351567974999999,
+ "wall_s_per_token_unprofiled_first": 0.4314107075333595,
+ "gpu_busy_s_per_token": 0.3904112730312452,
+ "kernels_per_token": 16389.8125,
+ "gpu_time_by_category_s_per_token": {
+  "dtype conversion / copy kernels": 0.1759609132500055,
+  "float64 GEMM/GEMV": 0.1256071803749966,
+  "other kernels (decode, int64 elementwise, shifts, lookups, attention, argmax)": 0.07013617040624101,
+  "copy H2D/D2H/D2D (memcpy)": 0.018707009000002123
+ },
+ "top_kernels": [
+  [
+   "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+   0.13238006637500277,
+   1057.96875
+  ],
+  [
+   "void gemv2T_kernel_val<int, int, double, double, double, double, 128, 16, 2, 2, false, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double>, double, double)",
+   0.10249221015625146,
+   244.96875
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<int, int, int, at::native::lshift_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() const::{lambda(int, int)#1}>, std::array<char*, 2ul> >(int, at::native::BUnaryFunctor<int, int, int, at::native::lshift_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() const::{lambda(int, int)#1}>, std::array<char*, 2ul>)",
+   0.01874394221874964,
+   42.15625
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<4, at::native::round_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::round_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+   0.018583980593750334,
+   42.15625
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+   0.018507857687501454,
+   42.15625
+  ],
+  [
+   "Memcpy HtoD (Pinned -> Device)",
+   0.017666459031250963,
+   41.15625
+  ],
+  [
+   "void gemv2T_kernel_val<int, int, double, double, double, double, 128, 16, 4, 4, false, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double>, double, double)",
+   0.014631832781249344,
+   13.71875
+  ],
+  [
+   "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#5}::operator()() const::{lambda(short)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#5}::operator()() const::{lambda(short)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+   0.01408407318750076,
+   96.09375
+  ],
+  [
+   "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+   0.012011694625000869,
+   27.4375
+  ],
+  [
+   "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+   0.011720343250000544,
+   43.15625
+  ],
+  [
+   "void cutlass::Kernel2<cutlass_80_tensorop_d884gemm_32x32_16x5_nn_align1>(cutlass_80_tensorop_d884gemm_32x32_16x5_nn_align1::Params)",
+   0.0039381344999995845,
+   121.75
+  ],
+  [
+   "void cutlass::Kernel2<cutlass_80_tensorop_d884gemm_32x32_16x5_tn_align1>(cutlass_80_tensorop_d884gemm_32x32_16x5_tn_align1::Params)",
+   0.0032302502499991143,
+   98.0
+  ],
+  [
+   "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+   0.0017495554062492483,
+   866.8125
+  ],
+  [
+   "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#6}::operator()() const::{lambda(double)#1} const&)::{lambda(int)#1})",
+   0.0016121314374998683,
+   439.5
+  ],
+  [
+   "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1}>(long, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1})",
+   0.001357368187497439,
+   315.78125
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<2, at::native::BUnaryFunctor<long, long, long, at::native::rshift_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long, long)#1}>, std::array<char*, 2ul> >(int, at::native::BUnaryFunctor<long, long, long, at::native::rshift_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long, long)#1}>, std::array<char*, 2ul>)",
+   0.0013102136249994471,
+   1178.59375
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctor_add<long>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<long>, std::array<char*, 3ul>)",
+   0.0010928835625002174,
+   917.71875
+  ],
+  [
+   "Memcpy DtoD (Device -> Device)",
+   0.0009608238437507847,
+   1027.75
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+   0.0008654354374983003,
+   984.625
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<bool, bool, bool, at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<bool, bool, bool, at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>)",
+   0.0008085708124995369,
+   693.21875
+  ],
+  [
+   "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#8}::operator()() const::{lambda(bool, long, long)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#8}::operator()() const::{lambda(bool, long, long)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#8}::operator()() const::{lambda(bool, long, long)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#8}::operator()() const::{lambda(bool, long, long)#1} const&)::{lambda(int)#1})",
+   0.0007468591875021125,
+   553.125
+  ],
+  [
+   "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator()(at::TensorIterator&)::{lambda(long, long)#1}>, unsigned int, long, 4, 4> >(at::native::ReduceOp<long, at::native::func_wrapper_t<long, at::native::sum_functor<long, long, long>::operator()(at::TensorIterator&)::{lambda(long, long)#1}>, unsigned int, long, 4, 4>)",
+   0.0007378751562527002,
+   387.46875
+  ],
+  [
+   "void gemmSN_NN_kernel<double, 256, 4, 2, 8, 3, 4, false, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double> >(cublasGemmSmallNParams<cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double const>, cublasGemvTensorStridedBatched<double>, double>)",
+   0.0007011638437486999,
+   98.0
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<2, at::native::AUnaryFunctor<long, long, long, at::native::BitwiseAndFunctor<long> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<long, long, long, at::native::BitwiseAndFunctor<long> >, std::array<char*, 2ul>)",
+   0.0006743251562510865,
+   600.03125
+  ],
+  [
+   "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul>)",
+   0.0006443641562516261,
+   566.625
+  ]
+ ],
+ "syncs_per_token": 127.25,
+ "copy_ops_per_token": {
+  "aten::to": 3984.0,
+  "aten::_to_copy": 2571.0,
+  "aten::copy_": 3662.0,
+  "cudaMemcpyAsync": 1117.0,
+  "Memcpy HtoD (Pageable -> Device)": 2.0,
+  "Memcpy DtoH (Device -> Pinned)": 29.4375,
+  "Memcpy DtoH (Device -> Pageable)": 16.65625,
+  "Memcpy DtoD (Device -> Device)": 1027.75,
+  "Memcpy HtoD (Pinned -> Device)": 41.15625
+ },
+ "regions": {
+  "token": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 13941.278103999997
+  },
+  "emb": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 46.159301999995684
+  },
+  "attn[0]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 185.2157129999962
+  },
+  "W.matrix": {
+   "count": 1317,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 3611.4984969999987
+  },
+  "exact_product 3072x3072": {
+   "count": 1758,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 1355.4700800000232
+  },
+  "exact_product 1024x3072": {
+   "count": 1758,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 307.1162239999906
+  },
+  "exact_product 101x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.683505000000128
+  },
+  "exact_product 128x101": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 10.564821000000192
+  },
+  "ffn[0]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 219.7043099999991
+  },
+  "exact_product 8192x3072": {
+   "count": 878,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 1738.059331999998
+  },
+  "exact_product 3072x8192": {
+   "count": 439,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 941.0736450000086
+  },
+  "attn[1]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 119.42012099999934
+  },
+  "ffn[1]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 497.96416599999844
+  },
+  "exact_product 4096x3072": {
+   "count": 1756,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 1851.0047759999802
+  },
+  "exact_product 32x3072": {
+   "count": 439,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 15.64785900001106
+  },
+  "exact_product 3072x4096": {
+   "count": 878,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 905.6839660000039
+  },
+  "attn[2]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 118.78034799999995
+  },
+  "ffn[2]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 215.48106500000142
+  },
+  "attn[3]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 116.94840700000155
+  },
+  "ffn[3]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 496.6635559999998
+  },
+  "attn[4]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 121.9915849999937
+  },
+  "ffn[4]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 215.45172199999914
+  },
+  "attn[5]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 118.97589999999813
+  },
+  "ffn[5]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 495.5638689999996
+  },
+  "attn[6]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 116.50850900000118
+  },
+  "ffn[6]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 217.0394389999972
+  },
+  "attn[7]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 117.11755999999836
+  },
+  "ffn[7]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 497.0849570000044
+  },
+  "attn[8]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 121.24278599999556
+  },
+  "ffn[8]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 214.39643000000396
+  },
+  "attn[9]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 119.56825000000035
+  },
+  "ffn[9]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 498.1584690000017
+  },
+  "attn[10]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 116.62158700000035
+  },
+  "ffn[10]": {
+   "count": 32,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 207.67769899999828
+  },
+  "attn[11]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 111.67847599999651
+  },
+  "ffn[11]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 482.041868000006
+  },
+  "attn[12]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 113.99896100000336
+  },
+  "ffn[12]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 206.40652999999892
+  },
+  "attn[13]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 113.62071900000217
+  },
+  "ffn[13]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 480.833251000002
+  },
+  "attn[14]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 112.55668599999504
+  },
+  "ffn[14]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 208.69830600000296
+  },
+  "attn[15]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 113.10657999999559
+  },
+  "ffn[15]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 481.86071699999945
+  },
+  "attn[16]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 116.3136839999979
+  },
+  "ffn[16]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 206.42860899999806
+  },
+  "attn[17]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 115.7187699999976
+  },
+  "ffn[17]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 481.28794700000077
+  },
+  "attn[18]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 112.21761499999423
+  },
+  "ffn[18]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 209.60131300000359
+  },
+  "attn[19]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 111.67677900000051
+  },
+  "ffn[19]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 479.3457129999982
+  },
+  "attn[20]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 116.58350800000085
+  },
+  "ffn[20]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 206.47711100000097
+  },
+  "attn[21]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 115.27950700000231
+  },
+  "ffn[21]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 481.1324609999984
+  },
+  "attn[22]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 114.81640000000112
+  },
+  "ffn[22]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 208.2232329999972
+  },
+  "attn[23]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 111.78609400000138
+  },
+  "ffn[23]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 479.4796870000033
+  },
+  "attn[24]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 114.76475499999837
+  },
+  "ffn[24]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 207.9389470000032
+  },
+  "attn[25]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 113.78263499999576
+  },
+  "ffn[25]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 481.9717259999978
+  },
+  "attn[26]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 111.36391700000468
+  },
+  "ffn[26]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 207.7040640000018
+  },
+  "attn[27]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 112.74609800000175
+  },
+  "ffn[27]": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 480.033129
+  },
+  "exact_product 128256x3072": {
+   "count": 31,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 956.1718209999988
+  },
+  "exact_product 102x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.105516000000236
+  },
+  "exact_product 128x102": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.558022999999928
+  },
+  "exact_product 103x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.573646000002162
+  },
+  "exact_product 128x103": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 10.658224999999627
+  },
+  "exact_product 104x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.51341900000046
+  },
+  "exact_product 128x104": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.379723999999929
+  },
+  "exact_product 105x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.448658000003313
+  },
+  "exact_product 128x105": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 10.555638000000966
+  },
+  "exact_product 106x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.282147000000812
+  },
+  "exact_product 128x106": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.6987010000050065
+  },
+  "exact_product 107x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.879347000000532
+  },
+  "exact_product 128x107": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 10.673678000000772
+  },
+  "exact_product 108x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.3967109999959355
+  },
+  "exact_product 128x108": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.701514999997802
+  },
+  "exact_product 109x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 12.231501999997999
+  },
+  "exact_product 128x109": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 10.810072000002023
+  },
+  "exact_product 110x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.332677999998443
+  },
+  "exact_product 128x110": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.69018399999896
+  },
+  "exact_product 111x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.614445999995805
+  },
+  "exact_product 128x111": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 10.67816200000327
+  },
+  "exact_product 112x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.35175299999211
+  },
+  "exact_product 128x112": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.1606149999937045
+  },
+  "exact_product 113x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.561778999990784
+  },
+  "exact_product 128x113": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.620626999997533
+  },
+  "exact_product 114x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.029030000000261
+  },
+  "exact_product 128x114": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.547783999994397
+  },
+  "exact_product 115x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.477713000008837
+  },
+  "exact_product 128x115": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.466353000001051
+  },
+  "exact_product 116x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.46167100000009
+  },
+  "exact_product 128x116": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.198727999997325
+  },
+  "exact_product 117x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.700596999997273
+  },
+  "exact_product 128x117": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.641395000002348
+  },
+  "exact_product 118x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.175077000006102
+  },
+  "exact_product 128x118": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.0126200000019745
+  },
+  "exact_product 119x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.400146999991499
+  },
+  "exact_product 128x119": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.41339499999769
+  },
+  "exact_product 120x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.283979000009596
+  },
+  "exact_product 128x120": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.168291999977082
+  },
+  "exact_product 121x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.736053999992087
+  },
+  "exact_product 128x121": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.754896000007168
+  },
+  "exact_product 122x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.860612999992445
+  },
+  "exact_product 128x122": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.516682000016794
+  },
+  "exact_product 123x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.400211000012234
+  },
+  "exact_product 128x123": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.403542000012472
+  },
+  "exact_product 124x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.312105000000447
+  },
+  "exact_product 128x124": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.124395000001416
+  },
+  "exact_product 125x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.537593000007794
+  },
+  "exact_product 128x125": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.534154999988154
+  },
+  "exact_product 126x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.336202000016346
+  },
+  "exact_product 128x126": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 6.19581799999252
+  },
+  "exact_product 127x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.639000000026076
+  },
+  "exact_product 128x127": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.78090900000371
+  },
+  "exact_product 128x128": {
+   "count": 448,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 11.531219999991357
+  },
+  "exact_product 129x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.40493500001356
+  },
+  "exact_product 128x129": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 12.53029800002277
+  },
+  "exact_product 130x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.35110800000839
+  },
+  "exact_product 128x130": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 12.596118000010028
+  },
+  "exact_product 131x128": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 5.437002000013367
+  },
+  "exact_product 128x131": {
+   "count": 224,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 12.905612000009045
+  },
+  "exact_product 132x128": {
+   "count": 88,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 2.210566000007093
+  },
+  "exact_product 128x132": {
+   "count": 88,
+   "cpu_total_ms": 0.0,
+   "cuda_total_ms": 4.975237999998033
+  }
+ }
+}

@@ -1,0 +1,19 @@
+int_greedy.py decode profile (GB10, T=512 kit, 64-token prompt, 4 warm-up + 32 profiled tokens, torch 2.9.1+cu130)
+
+wall 0.435 s/token unprofiled; GPU busy 0.390 s/token (90%); CPU 0.435 s/token (thread waits in 127 syncs/token);
+~16,400 CUDA events (kernels + copies) per token.
+
+GPU time per token by kind:
+  int16->float64 weight conversion + other copy kernels   0.176 s  45%
+  float64 GEMV (cublas gemv2T)                            0.126 s  32%   ~56 GFLOP/s, ~225 GB/s of float64 weights (bandwidth-bound)
+  other kernels (routed-expert block decode ~0.06 s,
+    int64 elementwise, rq shifts, lookups, attention)     0.070 s  18%
+  memcpy (routed-expert blocks H2D pinned, 42/token;
+    D2H 46/token)                                         0.019 s   5%
+By region: MoE feed-forward 15.5 ms each x14 = 0.21 s (of it routed-expert fetch+decode W.matrix 0.113 s);
+dense feed-forward ~6 ms x14; attention ~2 ms x28; head 0.030 s.
+
+Microbenchmark, decode shapes, ms per token (bench.txt): current method 255; float64 resident weights 117;
+float32 (not exact) 56; int8 limb split, one cuBLASLt _int_mm per product (activation limbs stacked in M<=4,
+padded to 32; weight limbs stacked in N) 38. Exactness of the limb split checked on a 1024x8192 product with
+28-bit inputs.

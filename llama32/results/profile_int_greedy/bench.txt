@@ -1,0 +1,12 @@
+Wq                       3072x3072  x28  ref   0.765 f64   0.334 f32  0.165 i8  0.087 ms
+Wk                       1024x3072  x28  ref   0.174 f64   0.067 f32  0.011 i8  0.072 ms
+Wv                       1024x3072  x28  ref   0.186 f64   0.062 f32  0.048 i8  0.072 ms
+Wo                       3072x3072  x28  ref   0.717 f64   0.356 f32  0.175 i8  0.079 ms
+Wg/Wu dense              8192x3072  x28  ref   2.015 f64   0.893 f32  0.446 i8  0.283 ms
+Wd dense                 3072x8192  x14  ref   2.339 f64   1.096 f32  0.432 i8  0.369 ms
+Wg/Wu shared+routed      4096x3072  x56  ref   0.993 f64   0.474 f32  0.224 i8  0.140 ms
+Wd shared+routed         3072x4096  x28  ref   1.004 f64   0.459 f32  0.230 i8  0.132 ms
+Wr                         32x3072  x14  ref   0.027 f64   0.019 f32  0.009 i8  0.070 ms
+Wh head                128256x3072  x1   ref  30.481 f64  13.805 f32  6.848 i8  3.984 ms
+per token totals (ms): {'ref': 255.3, 'f64': 116.8, 'f32': 55.7, 'i8_exact': 38.3, 'i8_one_pass': 0}
+int8 limb split exact on a 1024x8192 down-projection-like product with 28-bit inputs: True
