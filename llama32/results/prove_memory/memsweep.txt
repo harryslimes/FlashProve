@@ -1,0 +1,21 @@
+== lean
+status 0
+80.07 s elapsed, 41418916 kB max RSS
+peak rss 39.4358 GB; peak gpu 23.46 GiB; peak rss+gpu 62.8958 GB
+verify exit 0 YES proof 12692956
+== late-on-keys,tensor-rooms=6
+status 0
+81.01 s elapsed, 41418452 kB max RSS
+peak rss 39.486 GB; peak gpu 20.335 GiB; peak rss+gpu 59.7706 GB
+verify exit 0 YES proof 12690644
+== experts-by-layer,rest-by-turns,late-on-keys
+status 0
+82.46 s elapsed, 43670200 kB max RSS
+peak rss 41.5831 GB; peak gpu 14.9463 GiB; peak rss+gpu 56.5294 GB
+verify exit 0 YES proof 12700700
+== experts-by-layer,rest-by-turns,late-on-keys,layer-rebuilt=5,attention-rebuilt=5,head-rebuilt=5,tail-rebuilt=5
+status 0
+84.15 s elapsed, 43671140 kB max RSS
+peak rss 41.586 GB; peak gpu 14.4482 GiB; peak rss+gpu 56.0342 GB
+verify exit 0 YES proof 12697052
+SWEEPDONE

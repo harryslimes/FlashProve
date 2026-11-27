@@ -1,0 +1,16 @@
+cp_prove memory (GB10, unified memory; host RSS from /proc, GPU from nvidia-smi per process, 0.5 s samples)
+T=512 kit, s6a commitment, own-reply request (s8a's), upstream cp_verify YES on every run.
+
+run   -memory                                                     prove  host RSS peak  GPU peak
+m1    (default: two layer-group rooms)                            82.5 s  39.4 GB       24.6 GiB
+m2_1  lean (late-on-keys,tensor-rooms=10)                         80.1 s  39.4 GB       23.5 GiB
+m2_2  late-on-keys,tensor-rooms=6                                 81.0 s  39.5 GB       20.3 GiB
+m2_3  experts-by-layer,rest-by-turns,late-on-keys                 82.5 s  41.6 GB       14.9 GiB
+m2_4  m2_3 + layer/attention/head/tail-rebuilt=5                  84.2 s  41.6 GB       14.4 GiB
+T=64 (s3b): default 22.3 GiB, m2_3's words 12.6 GiB (the window adds ~2.3 GiB from T=64 to T=512).
+
+Host RSS = the weights as stored (BF16 GGUF, 40.0 GB pinned), of which the 31 dummy routed-expert
+copies are 32.7 GB. GPU: rooms for streamed weights (default: two layer groups, 2 x 5.5 GB, 8.7 GiB of
+them dummy copies; m2_3: one layer's experts, 2.4 GB, plus one buffer for the rest), plus ~9.7 GiB that
+does not depend on the rooms (CUDA context and cuBLAS, the weight table's keeper, engine pools, the
+sub-proofs' slab at T=64) and ~2.3 GiB more at T=512.
