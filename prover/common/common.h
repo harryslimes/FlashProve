@@ -52,7 +52,12 @@ static void dev_info() {
 // P3.4.1). The limit is generous, because the process's own CUDA context counts too and may be
 // larger on another driver or GPU. By then no GPU memory is sized by the model: cp_prove has only
 // ChainHost::init()'s ROOTW words, cp_commit none.
-constexpr size_t GPU_IN_USE_AT_THE_START = (size_t)2 << 30;
+// Port: GPU_IN_USE_MIB (build.sh passes it on from the environment) raises the limit for a machine
+// whose GPU shares the host's memory, such as a GB10, where cudaMemGetInfo counts all memory in use.
+#ifndef GPU_IN_USE_MIB
+#define GPU_IN_USE_MIB 2048
+#endif
+constexpr size_t GPU_IN_USE_AT_THE_START = (size_t)GPU_IN_USE_MIB << 20;
 // The gf_ functions work modulo p (FIELD_P): they wrap the field_ functions of
 // prover/field/field_names.h. gf_times_nonresidue() multiplies by FIELD_W = 2.
 
